@@ -1,0 +1,25 @@
+const validationComment = (data) => {
+  const err = {};
+  const maxSize = 1024 * 1024;
+  const allowedFormats = ["image/jpeg", "image/png", "image/gif"];
+  if (!data.id_blog) {
+    err.blog = "Thiếu id_blog";
+  }
+  if (!data.id_user) {
+    err.user = "Thiếu id_user";
+  }
+  if (!data.name_user) {
+    err.nameuser = "Thiếu name user";
+  }
+  if (!data.level) {
+    err.level = "Thiếu level";
+  }
+  if (!data.comment) {
+    err.comment = "Vui lòng nhập comment";
+  }
+  if (!data.image_user) {
+    err.image = "Thiếu image_user";
+  }
+  return err;
+};
+module.exports = validationComment;
