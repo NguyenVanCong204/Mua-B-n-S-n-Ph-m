@@ -8,11 +8,13 @@ const createComment = async (data) => {
 const checkMemberComment = async (id_blog, id_user) => {
   const err = {};
   try {
-    const check = await prisma.comment.findFirst({
-      where: { AND: [{ id_blog: id_blog }, { id_user: id_user }] },
+    const check = await prisma.comment.count({
+      where: {
+        AND: [{ id_blog: id_blog }, { id_user: id_user }],
+      },
     });
-    if (check) {
-      err.check = "Bạn đã comment trong bài viết này";
+    if (check > 2) {
+      err.check = "Bạn đã comment quá nhiều trong bài viết này";
     }
   } catch (error) {
     console.error("Lỗi khi kiểm tra email:", error.message);
@@ -20,7 +22,13 @@ const checkMemberComment = async (id_blog, id_user) => {
   }
   return err;
 };
+const getAllCommentById = async (id) => {
+  return prisma.comment.findMany({
+    where: { id_blog: id },
+  });
+};
 module.exports = {
   createComment,
   checkMemberComment,
+  getAllCommentById,
 };

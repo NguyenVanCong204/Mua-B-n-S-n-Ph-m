@@ -152,7 +152,8 @@ exports.Prisma.CommentScalarFieldEnum = {
   name_user: 'name_user',
   level: 'level',
   comment: 'comment',
-  image_user: 'image_user'
+  image_user: 'image_user',
+  id_comment: 'id_comment'
 };
 
 exports.Prisma.CategoryScalarFieldEnum = {
@@ -177,6 +178,16 @@ exports.Prisma.ProductScalarFieldEnum = {
   sale: 'sale',
   detail: 'detail',
   company: 'company'
+};
+
+exports.Prisma.HistoryScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  phone: 'phone',
+  name: 'name',
+  price: 'price',
+  id_user: 'id_user',
+  qualty: 'qualty'
 };
 
 exports.Prisma.SortOrder = {
@@ -230,6 +241,12 @@ exports.Prisma.ProductOrderByRelevanceFieldEnum = {
   company: 'company'
 };
 
+exports.Prisma.HistoryOrderByRelevanceFieldEnum = {
+  email: 'email',
+  phone: 'phone',
+  name: 'name'
+};
+
 
 exports.Prisma.ModelName = {
   User: 'User',
@@ -238,7 +255,8 @@ exports.Prisma.ModelName = {
   Comment: 'Comment',
   Category: 'Category',
   Brand: 'Brand',
-  Product: 'Product'
+  Product: 'Product',
+  History: 'History'
 };
 
 /**

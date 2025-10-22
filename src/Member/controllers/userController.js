@@ -36,12 +36,12 @@ const upload = multer({
   storage,
   fileFilter,
 }).array("avatar", 3);
-function createJWT(id, name) {
-  const token = jwt.sign({ id, name }, "van-cong", { expiresIn: "5h" });
+function createJWT(id, level) {
+  const token = jwt.sign({ id, level }, "van-cong", { expiresIn: "5h" });
   return token;
 }
-function createJWTReferesh(id, name) {
-  const tokenRefresh = jwt.sign({ id, name }, "van-cong-referesh");
+function createJWTReferesh(id, level) {
+  const tokenRefresh = jwt.sign({ id, level }, "van-cong-referesh");
   RefreshTokens.push(tokenRefresh);
   return tokenRefresh;
 }
@@ -59,7 +59,7 @@ const handleRefreshToken = (req, res) => {
   }
   try {
     const decoded = jwt.verify(token, "van-cong-referesh"); //giải mã ra lại ban đầu
-    const newAccessToken = createJWT(decoded.id, decoded.name);
+    const newAccessToken = createJWT(decoded.id, decoded.level);
     res.json({ token: newAccessToken });
   } catch (error) {
     console.error("Refresh token verification failed:", error);
@@ -99,8 +99,8 @@ const loginUser = async (req, res) => {
   if (!user) {
     res.status(400).json({ message: "email hoặc pass sai" });
   }
-  const token = createJWT(user.id, user.name);
-  const tokenReferesh = createJWTReferesh(user.id, user.name);
+  const token = createJWT(user.id, user.level);
+  const tokenReferesh = createJWTReferesh(user.id, user.level);
   const { level, password: _password, ...userWithoutPassword } = user;
   return res.json({
     message: "Login thành công",

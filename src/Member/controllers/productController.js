@@ -144,11 +144,21 @@ const getProductBy6 = async (req, res) => {
   return res.json(product);
 };
 const getProductCart = async (req, res) => {
-  const data = req.body;
+  const data = req.body || {};
   const ids = Object.keys(data).map(Number);
   const product = await productModel.getProductCart(ids);
   const result = product.map((p) => ({ ...p, qty: data[p.id] || 0 }));
   return res.json(result);
+};
+const SearchProduct = async (req, res) => {
+  try {
+    const name = req.query.name || "";
+    const product = await productModel.SearchProduct(name);
+    return res.status(200).json(product);
+  } catch (error) {
+    console.error("SearchProduct error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
 };
 module.exports = {
   createProduct,
@@ -160,4 +170,5 @@ module.exports = {
   getAvatar,
   getProductBy6,
   getProductCart,
+  SearchProduct,
 };

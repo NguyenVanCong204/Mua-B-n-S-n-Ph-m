@@ -19,6 +19,9 @@ const createComment = async (req, res) => {
       return res.status(400).json({ errors: errInput });
     }
     data.level = parseInt(data.level);
+    if (data.id_comment) {
+      data.id_comment = parseInt(data.id_comment);
+    }
     const comment = await commentModel.createComment(data);
     return res.json(comment);
   } catch (error) {
@@ -26,6 +29,12 @@ const createComment = async (req, res) => {
     return res.status(500).json({ error: "Lỗi server" });
   }
 };
+const getAllComment = async (req, res) => {
+  const id = parseInt(req.params.id);
+  const comment = await commentModel.getAllCommentById(id);
+  return res.json(comment);
+};
 module.exports = {
   createComment,
+  getAllComment,
 };

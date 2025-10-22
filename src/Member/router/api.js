@@ -1,10 +1,11 @@
 const express = require("express");
 const router = express.Router();
 const userController = require("../controllers/userController");
-const requireAuth = require("../../middlewares/authMiddleware");
+const { requireAuth, authorize } = require("../../middlewares/authMiddleware");
 const commentController = require("../controllers/commentController");
 const category_brandController = require("../controllers/category_brandController");
 const productController = require("../controllers/productController");
+const historyController = require("../controllers/historyController");
 
 router.post("/user/create", userController.upload, userController.createUser);
 router.post("/user/login", userController.loginUser);
@@ -16,7 +17,13 @@ router.put(
   userController.updateUser
 );
 
-router.post("/user/comment", requireAuth, commentController.createComment);
+router.post(
+  "/user/comment",
+  requireAuth,
+  authorize(0),
+  commentController.createComment
+);
+router.get("/user/getcomment/:id", commentController.getAllComment);
 
 router.get("/user/category", category_brandController.getCategory);
 router.get("/user/brand", category_brandController.getBrand);
@@ -47,5 +54,12 @@ router.delete(
 );
 router.get("/user/product/getnewproduct", productController.getProductBy6);
 router.post("/user/product/getproductcart", productController.getProductCart);
+router.get("/user/product/search", productController.SearchProduct);
+
+router.post(
+  "/user/product/order",
+  requireAuth,
+  historyController.CreateHistory
+);
 
 module.exports = router;

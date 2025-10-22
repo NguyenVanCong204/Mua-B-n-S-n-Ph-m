@@ -4,6 +4,9 @@ const multer = require("multer");
 const validateUser = require("../../validation/userValidation");
 const userModal = require("../models/userModel");
 const validateUserUpdate = require("../../validation/userUpdateValidation");
+const jwt = require("jsonwebtoken");
+
+let RefreshTokens = [];
 
 const allowedMimeTypes = ["image/jpeg", "image/png", "image/gif"];
 const storage = multer.diskStorage({
@@ -53,15 +56,49 @@ const createUser = async (req, res) => {
   const user = await userModal.createUser(data);
   res.json(user);
 };
+function createJWT(id, level) {
+  const token = jwt.sign({ id, level }, "van-cong", { expiresIn: "5h" });
+  return token;
+}
+function createJWTReferesh(id, level) {
+  const tokenRefresh = jwt.sign({ id, level }, "van-cong-referesh");
+  RefreshTokens.push(tokenRefresh);
+  return tokenRefresh;
+}
+const handleRefreshToken = (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.json(401).json({ error: "Unauthorized - No token provided" });
+  }
+  const token = authHeader.split(" ")[1];
+  if (!token) {
+    return res.status(401).json({ error: "Unauthorized1" });
+  }
+  if (!RefreshTokens.includes(token)) {
+    return res.status(403).json({ error: "Unauthorized2" });
+  }
+  try {
+    const decoded = jwt.verify(token, "van-cong-referesh"); //giải mã ra lại ban đầu
+    const newAccessToken = createJWT(decoded.id, decoded.level);
+    res.json({ token: newAccessToken });
+  } catch (error) {
+    console.error("Refresh token verification failed:", error);
+    return res.status(401).json({ error: "Unauthorized3" });
+  }
+};
 const checkLoginUser = async (req, res) => {
   const data = req.body;
   const checklogin = await userModal.checkLoginUser(data);
+  const token = createJWT(data.id, data.level);
+  const tokenReferesh = createJWTReferesh(data.id, data.level);
   if (!checklogin) {
     res.status(400).json({ message: "email hoặc pass sai" });
   }
   res.json({
     message: "Đăng nhập thành công",
     user: checklogin,
+    token: token,
+    tokenReferesh: tokenReferesh,
   });
 };
 const getUser = async (req, res) => {
@@ -98,4 +135,5 @@ module.exports = {
   checkLoginUser,
   getUser,
   updateUser,
+  handleRefreshToken,
 };

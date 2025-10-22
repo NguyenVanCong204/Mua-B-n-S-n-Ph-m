@@ -26,11 +26,20 @@ const updateProduct = async (id, data) => {
 const getProductBy6 = async () => {
   return prisma.product.findMany({
     orderBy: { id: "desc" },
-    take: 6,
   });
 };
 const getProductCart = async (id) => {
-  return prisma.product.findMany({ where: { id: { in: id } } });
+  return prisma.product.findMany({ where: { id: { in: id } } }); //co phép truyền vào 1 mảng và ss từng giá trị
+};
+const SearchProduct = async (nameSearch) => {
+  return prisma.product.findMany({
+    where: {
+      name: {
+        contains: nameSearch, // tìm trong chuỗi
+        // mode: "insensitive", // không phân biệt hoa thường
+      },
+    },
+  });
 };
 module.exports = {
   createProduct,
@@ -41,4 +50,5 @@ module.exports = {
   getAvatar,
   getProductBy6,
   getProductCart,
+  SearchProduct,
 };

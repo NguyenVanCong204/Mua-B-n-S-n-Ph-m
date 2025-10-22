@@ -17,4 +17,22 @@ const requireAuth = (req, res, next) => {
     return res.status(401).json({ error: "Unauthorized2" });
   }
 };
-module.exports = requireAuth;
+const authorize = (requiredLevel) => {
+  return (req, res, next) => {
+    console.log("User hiện tại:", req.user.level);
+    console.log("Level yêu cầu:", requiredLevel);
+    if (!req.user) {
+      return res.status(401).json({ error: "Chưa xác thực" });
+    }
+    if (req.user.level !== requiredLevel) {
+      return res
+        .status(403)
+        .json({ error: "Bạn không có quyền thực hiện tác vụ này" });
+    }
+    next();
+  };
+};
+module.exports = {
+  requireAuth,
+  authorize,
+};

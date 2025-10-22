@@ -3,7 +3,9 @@ const router = express.Router();
 const userController = require("../controllers/userController");
 const countryController = require("../controllers/countryController");
 const blogController = require("../controllers/blogController");
+const { requireAuth, authorize } = require("../middlewares/authMiddleware");
 
+router.post("/admin/token", userController.handleRefreshToken);
 router.post("/user/create", userController.upload, userController.createUser);
 router.post("/user/login", userController.checkLoginUser);
 router.get("/getuser/:id", userController.getUser);
@@ -26,6 +28,11 @@ router.put(
   blogController.upload,
   blogController.updateBlog
 );
-router.post("/blog/delete/:id", blogController.deleteBlog);
+router.post(
+  "/blog/delete/:id",
+  requireAuth,
+  authorize(1),
+  blogController.deleteBlog
+);
 
 module.exports = router;
